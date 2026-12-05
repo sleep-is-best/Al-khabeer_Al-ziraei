@@ -93,14 +93,23 @@ class DatabaseService {
   Future<void> _createChatTables(Database db) async {
     // Merged Chat Table
     await db.execute('''
-      CREATE TABLE chat_history (
+      CREATE TABLE chat_conversations (
         id TEXT PRIMARY KEY,
         user_id TEXT,
-        conversation_title TEXT,
+        title TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE chat_messages (
+        id TEXT PRIMARY KEY,
+        conversation_id TEXT NOT NULL,
         role TEXT NOT NULL,
         content TEXT NOT NULL,
         timestamp TEXT DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+        FOREIGN KEY (conversation_id) REFERENCES chat_conversations (id) ON DELETE CASCADE
       )
     ''');
   }

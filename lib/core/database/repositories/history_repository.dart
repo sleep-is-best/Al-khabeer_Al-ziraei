@@ -6,47 +6,50 @@ class HistoryRepository {
 
   Future<void> saveSession(DiagnosisSession session) async {
     final db = await _dbService.database;
-    await db.transaction((txn) async {
-      await txn.insert('diagnosis_sessions', session.toMap());
-
-      for (final prediction in session.predictions) {
-        await txn.insert('diagnosis_predictions', prediction.toMap());
-      }
+    final topPrediction = session.predictions.isNotEmpty ? session.predictions.first : null;
+    
+    await db.insert('diagnosis_history', {
+      'id': session.id,
+      'user_id': session.userId,
+      'image_path': session.imagePath,
+      'disease_id': topPrediction?.diseaseId,
+      'confidence': topPrediction?.confidence,
+      'class_index': topPrediction?.classIndex,
+      'feedback_rating': session.feedbackRating,
+      'feedback_notes': session.feedbackNotes,
+      'created_at': session.createdAt.toIso8601String(),
     });
   }
 
   Future<List<DiagnosisSession>> getAllHistory(String languageCode) async {
     final db = await _dbService.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      'diagnosis_sessions',
-      orderBy: 'created_at DESC',
-    );
-    
-    final List<DiagnosisSession> historyList = [];
-    for (final map in maps) {
-      final predictions = await _getPredictions(map['id'] as String, languageCode);
-      historyList.add(DiagnosisSession.fromMap(map, predictions: predictions));
-    }
-    return historyList;
-  }
-
-  Future<List<DiagnosisPrediction>> _getPredictions(String sessionId, String languageCode) async {
-    final db = await _dbService.database;
     final nameColumn = languageCode == 'ar' ? 'name_ar' : 'name_en';
+    
     final List<Map<String, dynamic>> maps = await db.rawQuery('''
-      SELECT dp.*, d.$nameColumn as disease_name
-      FROM diagnosis_predictions dp
-      LEFT JOIN diseases d ON dp.disease_id = d.id
-      WHERE dp.session_id = ?
-      ORDER BY dp.confidence DESC
-    ''', [sessionId]);
-    return maps.map((m) => DiagnosisPrediction.fromMap(m)).toList();
+      SELECT dh.*, d.$nameColumn as disease_name
+      FROM diagnosis_history dh
+      LEFT JOIN diseases d ON dh.disease_id = d.id
+      ORDER BY dh.created_at DESC
+    ''');
+    
+    return maps.map((map) {
+      final prediction = DiagnosisPrediction(
+        id: map['id'] as String, // Use same ID for single prediction record
+        sessionId: map['id'] as String,
+        diseaseId: map['disease_id'] as String?,
+        confidence: (map['confidence'] as num?)?.toDouble() ?? 0.0,
+        classIndex: map['class_index'] as int?,
+        diseaseName: map['disease_name'] as String?,
+      );
+      
+      return DiagnosisSession.fromMap(map, predictions: [prediction]);
+    }).toList();
   }
 
   Future<void> deleteSession(String id) async {
     final db = await _dbService.database;
     await db.delete(
-      'diagnosis_sessions',
+      'diagnosis_history',
       where: 'id = ?',
       whereArgs: [id],
     );
