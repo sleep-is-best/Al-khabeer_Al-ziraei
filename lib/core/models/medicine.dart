@@ -21,6 +21,7 @@ class Medicine {
   final String? registrationInformation;
   final String? description;
   final String? imagePath;
+  final String? source;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -47,6 +48,7 @@ class Medicine {
     this.registrationInformation,
     this.description,
     this.imagePath,
+    this.source,
     this.createdAt,
     this.updatedAt,
   });
@@ -75,6 +77,7 @@ class Medicine {
       registrationInformation: map['registration_information'] as String?,
       description: map['description'] as String?,
       imagePath: map['image_path'] as String?,
+      source: map['source'] as String?,
       createdAt: map['created_at'] != null ? DateTime.parse(map['created_at'] as String) : null,
       updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at'] as String) : null,
     );
@@ -104,6 +107,7 @@ class Medicine {
       'registration_information': registrationInformation,
       'description': description,
       'image_path': imagePath,
+      'source': source,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }

@@ -92,6 +92,7 @@ class _AddPreventionPageState extends ConsumerState<AddPreventionPage> {
         frequency: _frequencyController.text.isEmpty ? null : _frequencyController.text,
         precautions: _precautionsController.text.isEmpty ? null : _precautionsController.text,
         imagePath: imagePath,
+        source: 'admin_system',
       );
 
       await ref.read(preventionRepositoryProvider).insertPrevention(method);

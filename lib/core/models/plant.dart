@@ -15,6 +15,7 @@ class Plant {
   final String? generalNotes;
   final String? imagePath;
   final bool isActive;
+  final String? source;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -35,6 +36,7 @@ class Plant {
     this.generalNotes,
     this.imagePath,
     this.isActive = true,
+    this.source,
     this.createdAt,
     this.updatedAt,
   });
@@ -57,6 +59,7 @@ class Plant {
       generalNotes: map['general_notes'] as String?,
       imagePath: map['image_path'] as String?,
       isActive: (map['is_active'] as int?) == 1,
+      source: map['source'] as String?,
       createdAt: map['created_at'] != null ? DateTime.parse(map['created_at'] as String) : null,
       updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at'] as String) : null,
     );
@@ -80,6 +83,7 @@ class Plant {
       'general_notes': generalNotes,
       'image_path': imagePath,
       'is_active': isActive ? 1 : 0,
+      'source': source,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }

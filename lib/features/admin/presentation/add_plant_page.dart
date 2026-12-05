@@ -95,6 +95,7 @@ class _AddPlantPageState extends ConsumerState<AddPlantPage> {
         suitableSoil: _soilController.text.isEmpty ? null : _soilController.text,
         irrigationRequirements: _irrigationController.text.isEmpty ? null : _irrigationController.text,
         imagePath: imagePath,
+        source: 'admin_system',
       );
 
       if (!mounted) return;

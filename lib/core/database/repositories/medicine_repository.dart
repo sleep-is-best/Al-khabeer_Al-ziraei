@@ -23,13 +23,8 @@ class MedicineRepository {
   }
 
   Future<List<Medicine>> getMedicinesForTreatment(String treatmentId) async {
-    final db = await _dbService.database;
-    final List<Map<String, dynamic>> maps = await db.rawQuery('''
-      SELECT m.* FROM medicines m
-      JOIN medicine_uses mu ON m.id = mu.medicine_id
-      WHERE mu.treatment_id = ?
-    ''', [treatmentId]);
-    return List.generate(maps.length, (i) => Medicine.fromMap(maps[i]));
+    // Treatments table was removed in V4
+    return [];
   }
 
   Future<List<Medicine>> getMedicinesForPrevention(String preventionId) async {
@@ -66,12 +61,21 @@ class MedicineRepository {
     );
   }
 
+  Future<void> linkMedicineToDisease(String diseaseId, String medicineId) async {
+    final db = await _dbService.database;
+    await db.insert('medicine_uses', {
+      'id': 'mu_${DateTime.now().millisecondsSinceEpoch}_$medicineId',
+      'medicine_id': medicineId,
+      'disease_id': diseaseId,
+      'usage_type': 'curative',
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
   Future<void> linkMedicineToUsage({
     required String medicineId,
     String? diseaseId,
     String? plantId,
     String? preventionId,
-    String? treatmentId,
     String? usageType,
   }) async {
     final db = await _dbService.database;
@@ -80,7 +84,6 @@ class MedicineRepository {
       'disease_id': diseaseId,
       'plant_id': plantId,
       'prevention_id': preventionId,
-      'treatment_id': treatmentId,
       'usage_type': usageType,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }

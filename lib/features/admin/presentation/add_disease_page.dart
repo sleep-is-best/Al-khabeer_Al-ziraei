@@ -10,6 +10,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../diagnosis/providers/diagnosis_providers.dart';
 import '../../library/providers/library_providers.dart';
+import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/botanical_background.dart';
 import '../../../core/widgets/animated_pressable.dart';
@@ -34,6 +35,7 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
   final _categoryController = TextEditingController();
   final _partsController = TextEditingController();
   final _conditionsController = TextEditingController();
+  final _causesDescriptionController = TextEditingController();
   final _transmissionController = TextEditingController();
   String _selectedSeverity = 'medium';
   final List<String> _selectedPlantIds = [];
@@ -103,9 +105,11 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
         severityLevel: _selectedSeverity,
         affectedPlantParts: _partsController.text.isEmpty ? null : _partsController.text,
         symptomsDescription: _symptomsDescriptionController.text.isEmpty ? null : _symptomsDescriptionController.text,
+        causesDescription: _causesDescriptionController.text.isEmpty ? null : _causesDescriptionController.text,
         favorableConditions: _conditionsController.text.isEmpty ? null : _conditionsController.text,
         transmissionMethod: _transmissionController.text.isEmpty ? null : _transmissionController.text,
         primaryImagePath: imagePath,
+        source: 'admin_system',
       );
 
       if (!mounted) return;
@@ -135,6 +139,8 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final language = ref.watch(appPreferencesProvider).language;
+    final isArabic = language == AppLanguage.arabic;
     final plantsAsync = ref.watch(plantListProvider);
 
     return Scaffold(
@@ -301,6 +307,13 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
                   controller: _symptomsDescriptionController,
                   maxLines: 3,
                   icon: Icons.visibility_rounded,
+                ),
+                const SizedBox(height: 20),
+                _buildTextField(
+                  label: isArabic ? "الأسباب" : "Causes",
+                  controller: _causesDescriptionController,
+                  maxLines: 3,
+                  icon: Icons.info_outline_rounded,
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(

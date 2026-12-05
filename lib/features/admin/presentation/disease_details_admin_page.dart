@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/repositories/repository_providers.dart';
 import '../../../core/models/disease.dart';
 import '../../../core/models/disease_components.dart';
+import '../../../core/models/medicine.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/botanical_background.dart';
@@ -21,19 +22,6 @@ class DiseaseDetailsAdminPage extends ConsumerStatefulWidget {
 
 class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPage> {
   
-  Future<void> _linkTreatment(String treatmentId) async {
-    await ref.read(treatmentRepositoryProvider).linkTreatmentToDisease(widget.diseaseId, treatmentId);
-    setState(() {});
-  }
-
-  Future<void> _linkTreatments(List<String> treatmentIds) async {
-    final repo = ref.read(treatmentRepositoryProvider);
-    for (final id in treatmentIds) {
-      await repo.linkTreatmentToDisease(widget.diseaseId, id);
-    }
-    setState(() {});
-  }
-
   Future<void> _linkPrevention(String preventionId) async {
     await ref.read(preventionRepositoryProvider).linkPreventionToDisease(widget.diseaseId, preventionId);
     setState(() {});
@@ -48,15 +36,12 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
   }
 
   Future<void> _linkSymptom(String symptomId) async {
-    await ref.read(symptomRepositoryProvider).linkSymptomToDisease(widget.diseaseId, symptomId);
+    // Legacy mapping: Symptoms are now in symptoms_description field of Disease
     setState(() {});
   }
 
   Future<void> _linkSymptoms(List<String> symptomIds) async {
-    final repo = ref.read(symptomRepositoryProvider);
-    for (final id in symptomIds) {
-      await repo.linkSymptomToDisease(widget.diseaseId, id);
-    }
+    // Legacy mapping: Symptoms are now in symptoms_description field of Disease
     setState(() {});
   }
 
@@ -64,9 +49,7 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final diseaseRepo = ref.watch(diseaseRepositoryProvider);
-    final treatmentRepo = ref.watch(treatmentRepositoryProvider);
     final preventionRepo = ref.watch(preventionRepositoryProvider);
-    final symptomRepo = ref.watch(symptomRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -88,25 +71,6 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
                   Text(disease.nameAr, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.forestGreen)),
                   const SizedBox(height: 20),
                   
-                  _buildSectionHeader(l10n.adminTreatments, () => _showMultiPicker<Treatment>(
-                    context, 
-                    l10n.adminTreatments, 
-                    ref.watch(treatmentListProvider).value ?? [],
-                    (items) => _linkTreatments(items),
-                  )),
-                  FutureBuilder<List<Treatment>>(
-                    future: diseaseRepo.getTreatmentsForDisease(widget.diseaseId),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) return const SizedBox();
-                      return Column(
-                        children: snapshot.data!.map((t) => ListTile(
-                          title: Text(t.nameAr),
-                          trailing: const Icon(Icons.check_circle, color: AppColors.botanicalGreen),
-                        )).toList(),
-                      );
-                    },
-                  ),
-
                   const SizedBox(height: 30),
                   _buildSectionHeader(l10n.adminPrevention, () => _showMultiPicker<PreventionMethod>(
                     context, 
@@ -128,23 +92,37 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
                   ),
 
                   const SizedBox(height: 30),
-                  _buildSectionHeader(l10n.adminSymptoms, () => _showMultiPicker<Symptom>(
-                    context, 
-                    l10n.adminSymptoms,
-                    ref.watch(symptomListProvider).value ?? [],
-                    (items) => _linkSymptoms(items),
+                  _buildSectionHeader(l10n.adminMedications, () => _showMultiPicker<Medicine>(
+                    context,
+                    l10n.adminMedications,
+                    ref.watch(medicineListProvider).value ?? [],
+                    (items) => _linkMedicines(items),
                   )),
-                  FutureBuilder<List<Symptom>>(
-                    future: diseaseRepo.getSymptomsForDisease(widget.diseaseId),
+                  FutureBuilder<List<Medicine>>(
+                    future: diseaseRepo.getMedicinesForDisease(widget.diseaseId),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) return const SizedBox();
                       return Column(
-                        children: snapshot.data!.map((s) => ListTile(
-                          title: Text(s.nameAr),
+                        children: snapshot.data!.map((m) => ListTile(
+                          title: Text(m.genericNameAr),
                           trailing: const Icon(Icons.check_circle, color: AppColors.botanicalGreen),
                         )).toList(),
                       );
                     },
+                  ),
+
+                  const SizedBox(height: 30),
+                  _buildSectionHeader(l10n.adminSymptoms, () => {}),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(disease.symptomsDescription ?? '', style: const TextStyle(fontSize: 16)),
+                  ),
+
+                  const SizedBox(height: 30),
+                  _buildSectionHeader(l10n.adminAffectedParts, () => {}),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(disease.causesDescription ?? '', style: const TextStyle(fontSize: 16)),
                   ),
                 ],
               ),
@@ -153,6 +131,14 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
         ),
       ),
     );
+  }
+
+  Future<void> _linkMedicines(List<String> medicineIds) async {
+    final repo = ref.read(medicineRepositoryProvider);
+    for (final id in medicineIds) {
+      await repo.linkMedicineToDisease(widget.diseaseId, id);
+    }
+    setState(() {});
   }
 
   Widget _buildSectionHeader(String title, VoidCallback onAdd) {
@@ -172,7 +158,10 @@ class _DiseaseDetailsAdminPageState extends ConsumerState<DiseaseDetailsAdminPag
         title: title,
         items: items,
         initialSelectedIds: [],
-        labelBuilder: (item) => (item as dynamic).nameAr,
+        labelBuilder: (item) {
+          if (item is Medicine) return item.genericNameAr;
+          return (item as dynamic).nameAr;
+        },
         idBuilder: (item) => (item as dynamic).id,
       ),
     );

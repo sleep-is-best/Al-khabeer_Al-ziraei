@@ -39,34 +39,21 @@ class DiseaseRepository {
   }
 
   Future<List<DiseaseCause>> getCausesForDisease(String diseaseId) async {
-    final db = await _dbService.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      'disease_causes',
-      where: 'disease_id = ?',
-      whereArgs: [diseaseId],
-    );
-    return List.generate(maps.length, (i) => DiseaseCause.fromMap(maps[i]));
+    // In V4, causes are consolidated into diseases table as causes_description
+    // This method returns an empty list as we now use Disease.causesDescription directly
+    return [];
   }
 
   Future<List<Symptom>> getSymptomsForDisease(String diseaseId) async {
-    final db = await _dbService.database;
-    final List<Map<String, dynamic>> maps = await db.rawQuery('''
-      SELECT s.* FROM symptoms s
-      JOIN disease_symptoms ds ON s.id = ds.symptom_id
-      WHERE ds.disease_id = ?
-    ''', [diseaseId]);
-    return List.generate(maps.length, (i) => Symptom.fromMap(maps[i]));
+    // In V4, symptoms are consolidated into diseases table as symptoms_description
+    // This method returns an empty list as we now use Disease.symptomsDescription directly
+    return [];
   }
 
   Future<List<Treatment>> getTreatmentsForDisease(String diseaseId) async {
-    final db = await _dbService.database;
-    final List<Map<String, dynamic>> maps = await db.rawQuery('''
-      SELECT t.* FROM treatments t
-      JOIN disease_treatments dt ON t.id = dt.treatment_id
-      WHERE dt.disease_id = ?
-      ORDER BY dt.priority DESC
-    ''', [diseaseId]);
-    return List.generate(maps.length, (i) => Treatment.fromMap(maps[i]));
+    // Note: The 'treatments' and 'disease_treatments' tables were removed in V4.
+    // Recommended to use 'medicine_uses' or 'prevention_methods' for treatment logic.
+    return [];
   }
 
   Future<List<PreventionMethod>> getPreventionMethodsForDisease(String diseaseId) async {

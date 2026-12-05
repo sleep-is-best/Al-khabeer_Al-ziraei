@@ -115,6 +115,7 @@ class Treatment {
   final String? precautions;
   final String? safetyInfo;
   final String? imagePath;
+  final String? source;
 
   const Treatment({
     required this.id,
@@ -131,6 +132,7 @@ class Treatment {
     this.precautions,
     this.safetyInfo,
     this.imagePath,
+    this.source,
   });
 
   factory Treatment.fromMap(Map<String, dynamic> map) {
@@ -149,6 +151,7 @@ class Treatment {
       precautions: map['precautions'] as String?,
       safetyInfo: map['safety_information'] as String?,
       imagePath: map['image_path'] as String?,
+      source: map['source'] as String?,
     );
   }
 
@@ -168,6 +171,7 @@ class Treatment {
       'precautions': precautions,
       'safety_information': safetyInfo,
       'image_path': imagePath,
+      'source': source,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }
@@ -184,6 +188,7 @@ class PreventionMethod {
   final String? frequency;
   final String? precautions;
   final String? imagePath;
+  final String? source;
 
   const PreventionMethod({
     required this.id,
@@ -196,6 +201,7 @@ class PreventionMethod {
     this.frequency,
     this.precautions,
     this.imagePath,
+    this.source,
   });
 
   factory PreventionMethod.fromMap(Map<String, dynamic> map) {
@@ -210,6 +216,7 @@ class PreventionMethod {
       frequency: map['frequency'] as String?,
       precautions: map['precautions'] as String?,
       imagePath: map['image_path'] as String?,
+      source: map['source'] as String?,
     );
   }
 
@@ -225,6 +232,7 @@ class PreventionMethod {
       'frequency': frequency,
       'precautions': precautions,
       'image_path': imagePath,
+      'source': source,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }

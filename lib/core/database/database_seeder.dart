@@ -1,123 +1,52 @@
 import 'package:sqflite/sqflite.dart';
 import 'database_service.dart';
+import 'agricultural_data.dart';
 
 class DatabaseSeeder {
-  static Future<void> seed() async {
-    final db = await DatabaseService().database;
+  static Future<void> seed(Database db) async {
+    // 1. Seed Default Admin User
+    await db.insert('users', {
+      'id': 'admin_system',
+      'username': 'admin',
+      'display_name': 'الخبير الزراعي (النظام)',
+      'role': 'admin',
+      'password_hash': 'system_default',
+      'account_status': 'active'
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
-    // Check if seeded
-    final count = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM plant_categories'),
-    );
-    if (count != null && count > 0) return;
+    // 2. Seed Plants
+    for (var plant in AgriculturalData.plants) {
+      await db.insert('plants', plant, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
 
-    await db.transaction((txn) async {
-      // 1. Plant Categories
-      await txn.insert('plant_categories', {'id': 'cat_fruits'});
-      await txn.insert('plant_category_translations', {
-        'category_id': 'cat_fruits',
-        'language_code': 'en',
-        'name': 'Fruits',
-        'description': 'Edible fruits from trees or plants.'
-      });
-      await txn.insert('plant_category_translations', {
-        'category_id': 'cat_fruits',
-        'language_code': 'ar',
-        'name': 'الفواكه',
-        'description': 'الفواكه الصالحة للأكل من الأشجار أو النباتات.'
-      });
+    // 3. Seed Diseases
+    for (var disease in AgriculturalData.diseases) {
+      await db.insert('diseases', disease, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
 
-      // 2. Plants
-      await txn.insert('plants', {
-        'id': 'plant_tomato',
-        'category_id': 'cat_fruits',
-        'scientific_name': 'Solanum lycopersicum'
-      });
-      await txn.insert('plant_translations', {
-        'plant_id': 'plant_tomato',
-        'language_code': 'en',
-        'name': 'Tomato',
-        'description': 'A widely grown vegetable/fruit.'
-      });
-      await txn.insert('plant_translations', {
-        'plant_id': 'plant_tomato',
-        'language_code': 'ar',
-        'name': 'طماطم',
-        'description': 'خضروات/فاكهة مزروعة على نطاق واسع.'
-      });
+    // 4. Seed Plant-Disease Relationships
+    for (var pd in AgriculturalData.plantDiseases) {
+      await db.insert('plant_diseases', pd, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
 
-      // 3. Pathogens
-      await txn.insert('pathogens', {'id': 'path_fungus', 'type': 'Fungal'});
-      await txn.insert('pathogen_translations', {
-        'pathogen_id': 'path_fungus',
-        'language_code': 'en',
-        'name': 'Fungus'
-      });
-      await txn.insert('pathogen_translations', {
-        'pathogen_id': 'path_fungus',
-        'language_code': 'ar',
-        'name': 'فطر'
-      });
+    // 5. Seed Prevention Methods
+    for (var prev in AgriculturalData.preventionMethods) {
+      await db.insert('prevention_methods', prev, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
 
-      // 4. Diseases
-      await txn.insert('diseases', {
-        'id': 'dis_late_blight',
-        'pathogen_id': 'path_fungus',
-        'scientific_name': 'Phytophthora infestans',
-        'severity_level': 'critical'
-      });
-      await txn.insert('disease_translations', {
-        'disease_id': 'dis_late_blight',
-        'language_code': 'en',
-        'name': 'Late Blight',
-        'description': 'A devastating disease of tomato and potato.'
-      });
-      await txn.insert('disease_translations', {
-        'disease_id': 'dis_late_blight',
-        'language_code': 'ar',
-        'name': 'اللفحة المتأخرة',
-        'description': 'مرض مدمر للطماطم والبطاطس.'
-      });
+    // 6. Seed Disease Prevention Relationships
+    for (var dp in AgriculturalData.diseasePrevention) {
+      await db.insert('disease_prevention', dp, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
 
-      // 5. Link Plant and Disease
-      await txn.insert('plant_diseases', {
-        'plant_id': 'plant_tomato',
-        'disease_id': 'dis_late_blight'
-      });
+    // 7. Seed Medicines
+    for (var med in AgriculturalData.medicines) {
+      await db.insert('medicines', med, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
 
-      // 6. Symptoms
-      await txn.insert('symptoms', {'id': 'sym_dark_spots'});
-      await txn.insert('symptom_translations', {
-        'symptom_id': 'sym_dark_spots',
-        'language_code': 'en',
-        'name': 'Dark Water-Soaked Spots'
-      });
-      await txn.insert('symptom_translations', {
-        'symptom_id': 'sym_dark_spots',
-        'language_code': 'ar',
-        'name': 'بقع داكنة مشبعة بالماء'
-      });
-      await txn.insert('disease_symptoms', {
-        'disease_id': 'dis_late_blight',
-        'symptom_id': 'sym_dark_spots'
-      });
-
-      // 7. Treatments
-      await txn.insert('treatments', {'id': 'treat_fungicide'});
-      await txn.insert('treatment_translations', {
-        'treatment_id': 'treat_fungicide',
-        'language_code': 'en',
-        'description': 'Apply copper-based fungicides.'
-      });
-      await txn.insert('treatment_translations', {
-        'treatment_id': 'treat_fungicide',
-        'language_code': 'ar',
-        'description': 'استخدام مبيدات فطرية تحتوي على النحاس.'
-      });
-      await txn.insert('disease_treatments', {
-        'disease_id': 'dis_late_blight',
-        'treatment_id': 'treat_fungicide'
-      });
-    });
+    // 8. Seed Medicine Uses
+    for (var mu in AgriculturalData.medicineUses) {
+      await db.insert('medicine_uses', mu, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
   }
 }

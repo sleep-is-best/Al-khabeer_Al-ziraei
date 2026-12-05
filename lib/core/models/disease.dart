@@ -9,6 +9,7 @@ class Disease {
   final String? severityLevel;
   final String? affectedPlantParts;
   final String? symptomsDescription;
+  final String? causesDescription;
   final String? favorableConditions;
   final String? transmissionMethod;
   final String? environmentalFactors;
@@ -16,6 +17,7 @@ class Disease {
   final String? generalNotes;
   final String? primaryImagePath;
   final bool isActive;
+  final String? source;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -30,6 +32,7 @@ class Disease {
     this.severityLevel,
     this.affectedPlantParts,
     this.symptomsDescription,
+    this.causesDescription,
     this.favorableConditions,
     this.transmissionMethod,
     this.environmentalFactors,
@@ -37,6 +40,7 @@ class Disease {
     this.generalNotes,
     this.primaryImagePath,
     this.isActive = true,
+    this.source,
     this.createdAt,
     this.updatedAt,
   });
@@ -53,6 +57,7 @@ class Disease {
       severityLevel: map['severity_level'] as String?,
       affectedPlantParts: map['affected_plant_parts'] as String?,
       symptomsDescription: map['symptoms_description'] as String?,
+      causesDescription: map['causes_description'] as String?,
       favorableConditions: map['favorable_conditions'] as String?,
       transmissionMethod: map['transmission_method'] as String?,
       environmentalFactors: map['environmental_factors'] as String?,
@@ -60,6 +65,7 @@ class Disease {
       generalNotes: map['general_notes'] as String?,
       primaryImagePath: map['primary_image_path'] as String?,
       isActive: (map['is_active'] as int?) == 1,
+      source: map['source'] as String?,
       createdAt: map['created_at'] != null ? DateTime.parse(map['created_at'] as String) : null,
       updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at'] as String) : null,
     );
@@ -77,6 +83,7 @@ class Disease {
       'severity_level': severityLevel,
       'affected_plant_parts': affectedPlantParts,
       'symptoms_description': symptomsDescription,
+      'causes_description': causesDescription,
       'favorable_conditions': favorableConditions,
       'transmission_method': transmissionMethod,
       'environmental_factors': environmentalFactors,
@@ -84,6 +91,7 @@ class Disease {
       'general_notes': generalNotes,
       'primary_image_path': primaryImagePath,
       'is_active': isActive ? 1 : 0,
+      'source': source,
       'updated_at': DateTime.now().toIso8601String(),
     };
   }

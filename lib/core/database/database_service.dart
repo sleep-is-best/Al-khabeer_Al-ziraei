@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path_provider/path_provider.dart';
 import 'agricultural_data.dart';
+import 'database_seeder.dart';
 
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
@@ -370,6 +371,11 @@ class DatabaseService {
           INSERT INTO agricultural_search(entity_id, entity_type, name_ar, name_en, scientific_name, description, additional_info)
           SELECT id, 'medicine', generic_name_ar, generic_name_en, active_ingredient, description, trade_name_en FROM medicines;
         ''');
+
+        await txn.execute('''
+          INSERT INTO agricultural_search(entity_id, entity_type, name_ar, name_en, scientific_name, description, additional_info)
+          SELECT id, 'prevention', name_ar, name_en, prevention_type, description, implementation_steps FROM prevention_methods;
+        ''');
       });
     } catch (e) {
       print('Failed to refresh search index: $e');
@@ -465,6 +471,32 @@ class DatabaseService {
         DELETE FROM agricultural_search WHERE entity_id = old.id AND entity_type = 'medicine';
       END;
     ''');
+
+    // Prevention Method triggers
+    await db.execute('''
+      CREATE TRIGGER prevention_after_insert AFTER INSERT ON prevention_methods BEGIN
+        INSERT INTO agricultural_search(entity_id, entity_type, name_ar, name_en, scientific_name, description, additional_info)
+        VALUES (new.id, 'prevention', new.name_ar, new.name_en, new.prevention_type, new.description, new.implementation_steps);
+      END;
+    ''');
+
+    await db.execute('''
+      CREATE TRIGGER prevention_after_update AFTER UPDATE ON prevention_methods BEGIN
+        UPDATE agricultural_search SET 
+          name_ar = new.name_ar, 
+          name_en = new.name_en, 
+          scientific_name = new.prevention_type, 
+          description = new.description, 
+          additional_info = new.implementation_steps
+        WHERE entity_id = old.id AND entity_type = 'prevention';
+      END;
+    ''');
+
+    await db.execute('''
+      CREATE TRIGGER prevention_after_delete AFTER DELETE ON prevention_methods BEGIN
+        DELETE FROM agricultural_search WHERE entity_id = old.id AND entity_type = 'prevention';
+      END;
+    ''');
   }
 
   Future<void> backupDatabase() async {
@@ -485,54 +517,7 @@ class DatabaseService {
   }
 
   Future<void> _seedInitialData(Database db) async {
-    final batch = db.batch();
-
-    // 1. Seed Default Admin User (Required for 'source' foreign keys)
-    batch.insert('users', {
-      'id': 'admin_system',
-      'username': 'admin',
-      'display_name': 'خبير زراعي (النظام)',
-      'role': 'admin',
-      'password_hash': 'system_default', 
-      'account_status': 'active'
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
-
-    // Plants
-    for (var plant in AgriculturalData.plants) {
-      batch.insert('plants', plant);
-    }
-
-    // Diseases
-    for (var disease in AgriculturalData.diseases) {
-      batch.insert('diseases', disease);
-    }
-
-    // Plant-Disease Relationships
-    for (var pd in AgriculturalData.plantDiseases) {
-      batch.insert('plant_diseases', pd);
-    }
-
-    // Prevention Methods
-    for (var prevention in AgriculturalData.preventionMethods) {
-      batch.insert('prevention_methods', prevention);
-    }
-
-    // Disease-Prevention Relationships
-    for (var dp in AgriculturalData.diseasePrevention) {
-      batch.insert('disease_prevention', dp);
-    }
-
-    // Medicines
-    for (var medicine in AgriculturalData.medicines) {
-      batch.insert('medicines', medicine);
-    }
-
-    // Medicine Uses
-    for (var mu in AgriculturalData.medicineUses) {
-      batch.insert('medicine_uses', mu);
-    }
-
-    await batch.commit(noResult: true);
+    await DatabaseSeeder.seed(db);
   }
 
   Future<Map<String, int>> getDatabaseStats() async {

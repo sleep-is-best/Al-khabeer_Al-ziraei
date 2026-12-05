@@ -109,6 +109,7 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
         preHarvestInterval: _phiController.text.isEmpty ? null : _phiController.text,
         description: _descriptionController.text.isEmpty ? null : _descriptionController.text,
         imagePath: imagePath,
+        source: 'admin_system',
       );
 
       final repo = ref.read(medicineRepositoryProvider);

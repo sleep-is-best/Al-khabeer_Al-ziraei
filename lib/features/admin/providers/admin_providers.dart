@@ -13,15 +13,5 @@ final auditLogsProvider = FutureProvider<List<AuditLog>>((ref) async {
 });
 
 final statsProvider = FutureProvider<Map<String, int>>((ref) async {
-  final db = await DatabaseService().database;
-  
-  final plantCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM plants')) ?? 0;
-  final diseaseCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM diseases')) ?? 0;
-  final sessionCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM diagnosis_sessions')) ?? 0;
-  
-  return {
-    'plants': plantCount,
-    'diseases': diseaseCount,
-    'sessions': sessionCount,
-  };
+  return await DatabaseService().getDatabaseStats();
 });

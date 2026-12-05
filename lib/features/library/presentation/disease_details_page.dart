@@ -77,6 +77,18 @@ class DiseaseDetailsPage extends ConsumerWidget {
             child: DetailInfoRow(icon: Icons.wb_sunny_rounded, text: disease.favorableConditions!),
           ),
 
+        if (disease.symptomsDescription != null)
+          DetailSection(
+            title: isArabic ? "الأعراض" : "Symptoms",
+            child: DetailInfoRow(icon: Icons.visibility_rounded, text: disease.symptomsDescription!),
+          ),
+
+        if (disease.causesDescription != null)
+          DetailSection(
+            title: isArabic ? "الأسباب" : "Causes",
+            child: DetailInfoRow(icon: Icons.info_outline_rounded, text: disease.causesDescription!),
+          ),
+
         // Affected Plants
         _buildAsyncSection<Plant>(
           context,

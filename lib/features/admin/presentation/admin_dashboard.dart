@@ -85,11 +85,6 @@ class AdminDashboard extends ConsumerWidget {
                     () => GoRouter.of(context).push(AppRoutes.addDisease),
                   ),
                   _buildActionButton(
-                    l10n.adminAddTreatment, 
-                    Icons.healing_rounded,
-                    () => GoRouter.of(context).push(AppRoutes.addTreatment),
-                  ),
-                  _buildActionButton(
                     l10n.adminAddPrevention, 
                     Icons.shield_rounded,
                     () => GoRouter.of(context).push(AppRoutes.addPrevention),

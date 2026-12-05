@@ -11,7 +11,6 @@ import '../../features/settings/presentation/settings_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/add_plant_page.dart';
 import '../../features/admin/presentation/add_disease_page.dart';
-import '../../features/admin/presentation/add_treatment_page.dart';
 import '../../features/admin/presentation/add_prevention_page.dart';
 import '../../features/admin/presentation/disease_details_admin_page.dart';
 import '../../features/admin/presentation/add_medicine_page.dart';
@@ -77,10 +76,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'add-disease', // This makes it /admin/add-disease
             builder: (context, state) => const AddDiseasePage(),
-          ),
-          GoRoute(
-            path: 'add-treatment',
-            builder: (context, state) => const AddTreatmentPage(),
           ),
           GoRoute(
             path: 'add-prevention',
