@@ -22,7 +22,7 @@ class MedicineListView extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          isArabic ? 'المبيدات' : 'Pesticides',
+          isArabic ? 'الادوية و المبيدات' : 'Pesticides Library',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: colorScheme.onSurface,
@@ -65,25 +65,25 @@ class MedicineListView extends ConsumerWidget {
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         _InfoChip(
                           label: med.medicineType ?? (isArabic ? 'مبيد' : 'Medicine'),
                           icon: Icons.category_outlined,
                           color: Colors.blue,
                         ),
-                        if (med.preHarvestInterval != null) ...[
-                          const SizedBox(width: 8),
+                        if (med.preHarvestInterval != null)
                           _InfoChip(
-                            label: 'PHI: ${med.preHarvestInterval}',
+                            label: isArabic ? 'فترة الأمان: ${med.preHarvestInterval}' : 'PHI: ${med.preHarvestInterval}',
                             icon: Icons.timer_outlined,
                             color: Colors.orange,
                           ),
-                        ],
                       ],
                     ),
                   ],
@@ -92,7 +92,7 @@ class MedicineListView extends ConsumerWidget {
             },
           ),
           loading: () => Center(child: CircularProgressIndicator(color: colorScheme.primary)),
-          error: (err, stack) => Center(child: Text('Error: $err')),
+          error: (err, stack) => Center(child: Text(isArabic ? 'حدث خطأ في تحميل البيانات' : 'Error loading data')),
         ),
       ),
     );
@@ -110,6 +110,7 @@ class _InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -120,9 +121,13 @@ class _InfoChip extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
         ],
       ),

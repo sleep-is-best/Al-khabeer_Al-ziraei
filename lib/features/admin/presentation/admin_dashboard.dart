@@ -42,7 +42,7 @@ class AdminDashboard extends ConsumerWidget {
                   ],
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Text('Error loading stats: $e'),
+                error: (e, _) => Text('خطأ في تحميل الإحصائيات: $e'),
               ),
               const SizedBox(height: 32),
               _buildSectionTitle(l10n.adminRecentLogs),
@@ -61,7 +61,7 @@ class AdminDashboard extends ConsumerWidget {
                       },
                     ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Text('Error loading logs: $e'),
+                error: (e, _) => Text('خطأ في تحميل السجلات: $e'),
               ),
               const SizedBox(height: 32),
               _buildSectionTitle(l10n.adminQuickActions),
@@ -181,11 +181,11 @@ class AdminDashboard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${log.action} on ${log.tableName}',
+                  '${_translateAction(log.action)} في ${log.tableName}',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.forestGreen),
                 ),
                 Text(
-                  'ID: ${log.recordId}',
+                  'المعرف: ${log.recordId}',
                   style: TextStyle(fontSize: 12, color: AppColors.forestGreen.withValues(alpha: 0.5)),
                 ),
               ],
@@ -235,6 +235,15 @@ class AdminDashboard extends ConsumerWidget {
       case 'UPDATE': return Icons.edit_rounded;
       case 'DELETE': return Icons.delete_outline_rounded;
       default: return Icons.info_outline_rounded;
+    }
+  }
+
+  String _translateAction(String action) {
+    switch (action.toUpperCase()) {
+      case 'CREATE': return 'إضافة';
+      case 'UPDATE': return 'تعديل';
+      case 'DELETE': return 'حذف';
+      default: return action;
     }
   }
 }

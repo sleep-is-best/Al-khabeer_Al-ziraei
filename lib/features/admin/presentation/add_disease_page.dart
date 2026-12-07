@@ -68,7 +68,7 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error picking image: $e")),
+          SnackBar(content: Text("خطأ في اختيار الصورة: $e")),
         );
       }
     }
@@ -189,9 +189,8 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
-                  label: l10n.adminDiseaseNameEn,
+                  label: "الاسم التقني (اختياري)",
                   controller: _nameEnController,
-                  validator: (v) => v!.isEmpty ? "Required" : null,
                   icon: Icons.bug_report_rounded,
                 ),
                 const SizedBox(height: 20),
@@ -253,7 +252,7 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
                     ),
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Text("Error loading plants: $e"),
+                  error: (e, _) => Text("خطأ في تحميل النباتات: $e"),
                 ),
                 const SizedBox(height: 20),
                 Text(l10n.adminSeverity, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.forestGreen)),
@@ -269,9 +268,14 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
                     child: DropdownButton<String>(
                       value: _selectedSeverity,
                       isExpanded: true,
-                      items: ['low', 'medium', 'high', 'critical'].map((s) => DropdownMenuItem(
-                        value: s,
-                        child: Text(s.toUpperCase()),
+                      items: [
+                        {'val': 'low', 'label': 'منخفض'},
+                        {'val': 'medium', 'label': 'متوسط'},
+                        {'val': 'high', 'label': 'عالي'},
+                        {'val': 'critical', 'label': 'حرج'},
+                      ].map((s) => DropdownMenuItem(
+                        value: s['val'] as String,
+                        child: Text(s['label'] as String),
                       )).toList(),
                       onChanged: (val) => setState(() => _selectedSeverity = val!),
                     ),
@@ -310,7 +314,7 @@ class _AddDiseasePageState extends ConsumerState<AddDiseasePage> {
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
-                  label: isArabic ? "الأسباب" : "Causes",
+                  label: "الأسباب",
                   controller: _causesDescriptionController,
                   maxLines: 3,
                   icon: Icons.info_outline_rounded,

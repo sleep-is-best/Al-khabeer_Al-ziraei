@@ -21,7 +21,6 @@ extension AppThemePreferenceMode on AppThemePreference {
 }
 
 enum AppLanguage {
-  english(code: 'en'),
   arabic(code: 'ar');
 
   const AppLanguage({required this.code});
@@ -100,13 +99,7 @@ AppThemePreference _themeFromStorage(String? stored) {
   );
 }
 
-/// Uses the saved choice when there is one. Otherwise follows the device
-/// language when it is Arabic, and English for everything else.
+/// Uses the saved choice when there is one. Always returns Arabic.
 AppLanguage _languageFromStorage(String? stored) {
-  for (final language in AppLanguage.values) {
-    if (language.code == stored) return language;
-  }
-  final deviceCode =
-      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  return deviceCode == 'ar' ? AppLanguage.arabic : AppLanguage.english;
+  return AppLanguage.arabic;
 }

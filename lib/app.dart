@@ -17,15 +17,20 @@ class AgriculturalExpertApp extends ConsumerWidget {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) =>
-          AppLocalizations.of(context).appName,
+      onGenerateTitle: (context) => 'الخبير الزراعي',
       routerConfig: router,
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: buildAppTheme(brightness: Brightness.light, locale: locale),
-      darkTheme: buildAppTheme(brightness: Brightness.dark, locale: locale),
+      theme: buildAppTheme(brightness: Brightness.light, locale: const Locale('ar')),
+      darkTheme: buildAppTheme(brightness: Brightness.dark, locale: const Locale('ar')),
       themeMode: preferences.theme.themeMode,
+      builder: (context, child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
     );
   }
 }

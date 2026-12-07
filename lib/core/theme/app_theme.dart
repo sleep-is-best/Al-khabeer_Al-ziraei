@@ -8,7 +8,7 @@ ThemeData buildAppTheme({
   required Locale locale,
 }) {
   final isDark = brightness == Brightness.dark;
-  final latin = locale.languageCode != 'ar';
+  const latin = false; // Forced to Arabic-only typography
   final scheme = isDark ? _darkScheme : _lightScheme;
   
   final background = isDark ? AppColors.darkBackground : AppColors.background;

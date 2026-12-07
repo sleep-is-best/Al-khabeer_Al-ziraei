@@ -46,26 +46,6 @@ class SettingsPage extends ConsumerWidget {
           physics: const BouncingScrollPhysics(),
           children: [
             _FadeInStaggered(
-              index: 0,
-              child: _SettingsGroup(
-                title: l10n.settingsLanguage,
-                icon: Icons.language_rounded,
-                children: [
-                  _OptionTile(
-                    label: l10n.languageEnglish,
-                    selected: preferences.language == AppLanguage.english,
-                    onTap: () => notifier.setLanguage(AppLanguage.english),
-                  ),
-                  _OptionTile(
-                    label: l10n.languageArabic,
-                    selected: preferences.language == AppLanguage.arabic,
-                    onTap: () => notifier.setLanguage(AppLanguage.arabic),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _FadeInStaggered(
               index: 1,
               child: _SettingsGroup(
                 title: l10n.settingsTheme,
@@ -184,7 +164,7 @@ class SettingsPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "PREMIUM EDITION",
+                        "النسخة المميزة",
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.5),
                           fontWeight: FontWeight.w900,

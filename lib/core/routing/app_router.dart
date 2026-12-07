@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,6 +20,9 @@ import '../preferences/app_preferences.dart';
 import '../widgets/app_shell.dart';
 import 'app_routes.dart';
 
+/// Global key to access the shell's navigator (for popping nested routes).
+final shellNavigatorKey = GlobalKey<NavigatorState>();
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(appPreferencesProvider);
   
@@ -30,6 +34,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingPage(),
       ),
       ShellRoute(
+        navigatorKey: shellNavigatorKey,
         builder: (context, state, child) {
           return AppShell(location: state.uri.path, child: child);
         },
@@ -70,11 +75,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AdminDashboard(),
         routes: [
           GoRoute(
-            path: 'add-plant', // This makes it /admin/add-plant
+            path: 'add-plant',
             builder: (context, state) => const AddPlantPage(),
           ),
           GoRoute(
-            path: 'add-disease', // This makes it /admin/add-disease
+            path: 'add-disease',
             builder: (context, state) => const AddDiseasePage(),
           ),
           GoRoute(

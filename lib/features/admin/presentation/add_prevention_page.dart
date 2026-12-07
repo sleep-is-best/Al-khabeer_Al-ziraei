@@ -62,7 +62,7 @@ class _AddPreventionPageState extends ConsumerState<AddPreventionPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error picking image: $e")),
+          SnackBar(content: Text("خطأ في اختيار الصورة: $e")),
         );
       }
     }
@@ -163,15 +163,14 @@ class _AddPreventionPageState extends ConsumerState<AddPreventionPage> {
                 ),
                 const SizedBox(height: 32),
                 _buildTextField(
-                  label: l10n.adminPlantNameAr,
+                  label: "اسم الوقاية (بالعربية)",
                   controller: _nameArController,
                   validator: (v) => v!.isEmpty ? "الحقل مطلوب" : null,
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
-                  label: l10n.adminPlantNameEn,
+                  label: "اسم الوقاية (بالإنجليزي - اختياري)",
                   controller: _nameEnController,
-                  validator: (v) => v!.isEmpty ? "Required" : null,
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(

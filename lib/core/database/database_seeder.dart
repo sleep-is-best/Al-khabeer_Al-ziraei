@@ -1,11 +1,12 @@
 import 'package:sqflite/sqflite.dart';
-import 'database_service.dart';
 import 'agricultural_data.dart';
 
 class DatabaseSeeder {
   static Future<void> seed(Database db) async {
-    // 1. Seed Default Admin User
-    await db.insert('users', {
+    final batch = db.batch();
+
+    // 1. Seed Initial Users
+    batch.insert('users', {
       'id': 'admin_system',
       'username': 'admin',
       'display_name': 'الخبير الزراعي (النظام)',
@@ -14,39 +15,50 @@ class DatabaseSeeder {
       'account_status': 'active'
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
+    batch.insert('users', {
+      'id': 'Amr',
+      'username': 'amr_editor',
+      'display_name': 'عمرو (محرر بيانات)',
+      'role': 'editor',
+      'password_hash': 'system_default',
+      'account_status': 'active'
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+
     // 2. Seed Plants
-    for (var plant in AgriculturalData.plants) {
-      await db.insert('plants', plant, conflictAlgorithm: ConflictAlgorithm.replace);
+    for (var plant in plantsSeedData) {
+      batch.insert('plants', plant, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     // 3. Seed Diseases
-    for (var disease in AgriculturalData.diseases) {
-      await db.insert('diseases', disease, conflictAlgorithm: ConflictAlgorithm.replace);
+    for (var disease in diseasesSeedData) {
+      batch.insert('diseases', disease, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     // 4. Seed Plant-Disease Relationships
-    for (var pd in AgriculturalData.plantDiseases) {
-      await db.insert('plant_diseases', pd, conflictAlgorithm: ConflictAlgorithm.ignore);
+    for (var pd in plantDiseasesSeedData) {
+      batch.insert('plant_diseases', pd, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
 
     // 5. Seed Prevention Methods
-    for (var prev in AgriculturalData.preventionMethods) {
-      await db.insert('prevention_methods', prev, conflictAlgorithm: ConflictAlgorithm.replace);
+    for (var prev in preventionMethodsSeedData) {
+      batch.insert('prevention_methods', prev, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     // 6. Seed Disease Prevention Relationships
-    for (var dp in AgriculturalData.diseasePrevention) {
-      await db.insert('disease_prevention', dp, conflictAlgorithm: ConflictAlgorithm.ignore);
+    for (var dp in diseasePreventionSeedData) {
+      batch.insert('disease_prevention', dp, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
 
     // 7. Seed Medicines
-    for (var med in AgriculturalData.medicines) {
-      await db.insert('medicines', med, conflictAlgorithm: ConflictAlgorithm.replace);
+    for (var med in medicinesSeedData) {
+      batch.insert('medicines', med, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     // 8. Seed Medicine Uses
-    for (var mu in AgriculturalData.medicineUses) {
-      await db.insert('medicine_uses', mu, conflictAlgorithm: ConflictAlgorithm.ignore);
+    for (var mu in medicineUsesSeedData) {
+      batch.insert('medicine_uses', mu, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
+
+    await batch.commit(noResult: true);
   }
 }

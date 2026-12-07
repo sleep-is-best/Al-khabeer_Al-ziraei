@@ -21,9 +21,9 @@ class DatabaseService {
 
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'agricultural_expert_v3.db');
+    final path = join(dbPath, 'agricultural_expert_v4.db'); // تحديث الاسم لضمان بناء نسخة جديدة تماماً
 
-    return await openDatabase(
+    final db = await openDatabase(
       path,
       version: 4,
       onCreate: _onCreate,
@@ -32,6 +32,16 @@ class DatabaseService {
         await db.execute('PRAGMA foreign_keys = ON');
       },
     );
+
+    // فحص سريع: إذا كانت الجداول فارغة، قم بالتهجير فوراً
+    final count = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM plants'));
+    if (count == 0) {
+      print('Database empty, seeding data...');
+      await DatabaseSeeder.seed(db);
+      await refreshSearchIndex();
+    }
+
+    return db;
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -72,7 +82,8 @@ class DatabaseService {
       'plants', 'diseases', 'plant_diseases',
       'prevention_methods', 'disease_prevention',
       'medicines', 'medicine_uses', 'media_files',
-      'chat_history', 'diagnosis_history', 'users'
+      'chat_conversations', 'chat_messages',
+      'diagnosis_history', 'users'
     ];
     for (var table in tables) {
       try {
@@ -537,7 +548,8 @@ class DatabaseService {
       'prevention_methods',
       'medicines',
       'users',
-      'chat_history',
+      'chat_conversations',
+      'chat_messages',
       'diagnosis_history'
     ];
 

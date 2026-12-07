@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../routing/app_routes.dart';
+import '../routing/app_router.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
@@ -18,11 +19,23 @@ class AppShell extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     const destinations = AppDestination.values;
-    final found = destinations.indexWhere((d) => d.path == location);
-    final selectedIndex = found < 0 ? 0 : found;
+    final foundIndex = destinations.indexWhere((d) {
+      if (d.path == '/') return location == '/';
+      return location.startsWith(d.path);
+    });
+    final selectedIndex = foundIndex < 0 ? 0 : foundIndex;
     final width = MediaQuery.sizeOf(context).width;
 
-    void onSelected(int index) => context.go(destinations[index].path);
+    void onSelected(int index) {
+      // تفريغ الملاح الداخلي للعودة لصفحة البداية في القسم
+      final shellState = shellNavigatorKey.currentState;
+      if (shellState != null) {
+        while (shellState.canPop()) {
+          shellState.pop();
+        }
+      }
+      context.go(destinations[index].path);
+    }
 
     if (width < AppBreakpoints.compact) {
       return Scaffold(

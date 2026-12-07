@@ -71,7 +71,7 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error picking image: $e")),
+          SnackBar(content: Text("خطأ في اختيار الصورة: $e")),
         );
       }
     }
@@ -195,9 +195,9 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
-                  label: l10n.adminMedicineGenericNameEn,
+                  label: "الاسم العلمي الإنجليزي",
                   controller: _nameEnController,
-                  validator: (v) => v!.isEmpty ? "Required" : null,
+                  validator: (v) => v!.isEmpty ? "مطلوب" : null,
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
@@ -257,7 +257,7 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
                     ),
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Text("Error loading plants: $e"),
+                  error: (e, _) => Text("خطأ في تحميل النباتات: $e"),
                 ),
                 const SizedBox(height: 20),
                 Text(l10n.adminDiseases, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.forestGreen)),
@@ -311,7 +311,7 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
                     ),
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Text("Error loading diseases: $e"),
+                  error: (e, _) => Text("خطأ في تحميل الأمراض: $e"),
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(

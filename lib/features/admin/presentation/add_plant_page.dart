@@ -62,7 +62,7 @@ class _AddPlantPageState extends ConsumerState<AddPlantPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error picking image: $e")),
+          SnackBar(content: Text("خطأ في اختيار الصورة: $e")),
         );
       }
     }
@@ -170,9 +170,8 @@ class _AddPlantPageState extends ConsumerState<AddPlantPage> {
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
-                  label: l10n.adminPlantNameEn,
+                  label: "الاسم التقني (اختياري)",
                   controller: _nameEnController,
-                  validator: (v) => v!.isEmpty ? "Required" : null,
                   icon: Icons.eco_rounded,
                 ),
                 const SizedBox(height: 20),
